@@ -147,7 +147,7 @@ table.wo td:first-child{white-space:nowrap}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 23</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 24</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <main id="view"></main>
@@ -293,7 +293,7 @@ function applyData(d){
   S.program = new Map();
   j.program.forEach(r => { const o = rowToObj(r); S.program.set(o.crop + '|' + o.date, o); });
   if (!S.crops.find(c => c.name === S.crop)) S.crop = (S.crops[0] || {}).name || '';
-  if (!S.tCrop || (S.tCrop !== '*' && !S.crops.find(c => c.name === S.tCrop))) S.tCrop = '*';
+  if (!S.tCrop || !S.crops.find(c => c.name === S.tCrop)) S.tCrop = S.crops.length ? S.crops[0].name : '';
 }
 function saveCache(d){ try { localStorage.setItem(CKEY, JSON.stringify(d)); } catch (e) {} }
 function readCache(){ try { const d = JSON.parse(localStorage.getItem(CKEY) || 'null'); return d && d.id === idKey() ? d : null; } catch (e) { return null; } }
@@ -794,7 +794,7 @@ function viewTotals(v){
   const ag = aggregate();
   const all = new Set(); Object.values(ag).forEach(m => m.forEach((_, k) => all.add(k)));
   const ferts = [...all].sort((a, b) => { const i = S.lists.fert.indexOf(a), j = S.lists.fert.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
-  const actual = S.tMode === 'actual';
+  const actual = false; // كله على الفدان
   const mult = c => actual ? areaOf(c) : 1;
   const sum = a => a.reduce((s, x) => s + x, 0);
 
@@ -841,7 +841,7 @@ function viewTotals(v){
   const missHtml = miss.size ? `<div style="padding:8px 12px;background:#fdecea;border-radius:8px;margin-top:8px;font-size:13px">⚠ أصناف مستخدمة وملهاش نسب عناصر في شيت أصناف_المخزن (مش داخلة في الحساب): <b>${[...miss].map(esc).join('، ')}</b></div>` : '';
 
   // جدول أسبوعي
-  const all2 = S.tCrop === '*', wActual = all2 || actual;
+  const all2 = false, wActual = false;
   let weekly = `<table class="t"><tr><th>السماد</th>${Array.from({ length: 52 }, (_, i) => `<th title="${dm(weekStart(i + 1))}">${i + 1}</th>`).join('')}<th class="ann">السنة</th></tr>`;
   const wTot = new Array(53).fill(0);
   ferts.forEach(f => {
@@ -855,15 +855,14 @@ function viewTotals(v){
 
   v.innerHTML = `
     <div class="card noprint"><div class="row2">
-      <div><label>الوحدة</label><select id="tMode"><option value="feddan" ${!actual ? 'selected' : ''}>كجم / فدان</option><option value="actual" ${actual ? 'selected' : ''}>كجم فعلي (× المساحة)</option></select></div>
-      <div><label>الجدول الأسبوعي لـ</label><select id="tCrop"><option value="*" ${all2 ? 'selected' : ''}>كل المزرعة</option>${S.crops.map(c => `<option ${c.name === S.tCrop ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+      <div><label>الجدول الأسبوعي لـ</label><select id="tCrop">${S.crops.map(c => `<option ${c.name === S.tCrop ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
     </div></div>
     <div class="card"><h3>🧪 وحدات العناصر لكل محصول — وحدة/فدان (السنة كلها)</h3><p class="mut">كجم عنصر صافي للفدان، من كل الأصناف اللي فيها نسب. ثابتة دايمًا على الفدان.</p><div class="tw">${perCrop.some(r => r.some(n => n > 0)) ? unitsT : '<p class="mut" style="padding:12px">مفيش نسب عناصر متسجلة للأصناف المستخدمة.</p>'}</div>
       <div style="margin-top:10px"><label>مصادر العنصر</label><select id="tEl">${ELS.map((e, i) => `<option value="${i}" ${i === ei ? 'selected' : ''}>${e[1]}</option>`).join('')}</select></div>
       <div class="tw" style="margin-top:8px">${srcSorted.length ? srcT : '<p class="mut" style="padding:12px">مفيش أصناف بتدّي العنصر ده.</p>'}</div>${missHtml}</div>
     <div class="card"><h3>إجمالي السنة — كل سماد لكل محصول (${actual ? 'كجم فعلي' : 'كجم/فدان'})</h3><div class="tw">${ferts.length ? annual : '<p class="mut" style="padding:12px">لسه مفيش تسميد مسجل.</p>'}</div></div>
     ${spr.size ? `<div class="card"><h3>إجمالي السنة — كل مبيد لكل محصول (كمية اللتر × عدد اللترات)</h3><div class="tw">${sprayT}</div></div>` : ''}
-    <details class="card"><summary style="font-weight:700;cursor:pointer">📅 التفصيل الأسبوعي (52 أسبوع)</summary><h3>إجمالي الأسبوع لكل سماد — ${all2 ? 'كل المزرعة (كجم فعلي)' : esc(S.tCrop) + (wActual ? ' (كجم فعلي)' : ' (كجم/فدان)')}</h3><div class="tw">${ferts.length ? weekly : '<p class="mut" style="padding:12px">لسه مفيش تسميد مسجل.</p>'}</div></details>
+    <details class="card"><summary style="font-weight:700;cursor:pointer">📅 التفصيل الأسبوعي (52 أسبوع)</summary><h3>إجمالي الأسبوع لكل سماد — ${esc(S.tCrop)} (كجم/فدان)</h3><div class="tw">${ferts.length ? weekly : '<p class="mut" style="padding:12px">لسه مفيش تسميد مسجل.</p>'}</div></details>
     <button class="btn sec noprint" onclick="window.print()">طباعة</button>
     <p class="mut">الأسابيع محسوبة من تاريخ بداية البرنامج: ${dm(startDate())}/${startDate().getFullYear()}.</p>`;
 }
