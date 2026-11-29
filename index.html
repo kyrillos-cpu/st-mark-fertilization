@@ -147,7 +147,7 @@ table.wo td:first-child{white-space:nowrap}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 22</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 23</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <main id="view"></main>
@@ -189,7 +189,7 @@ const asg = (crop, w) => S.assign[crop + '|' + w] || {};
 const ROLE_NAME = { store: 'مسئول مخزن', engineer: 'مهندس', viewer: 'عضو فريق' };
 const cred = () => CODE ? 'code=' + encodeURIComponent(CODE) : 'phone=' + encodeURIComponent(PHONE);
 const S = { team: [], assign: {}, crops: [], lists: { fert: [], stage: [], spray: [] }, settings: {}, program: new Map(), orders: {},
-            tab: 'home', crop: '', week: 1, dirty: false, tCrop: '*', tMode: 'feddan',
+            tab: 'home', crop: '', week: 1, dirty: false, tCrop: '*', tMode: 'feddan', tEl: 0,
             store: { items: [], receipts: [], issues: [], requests: [] }, users: [], sub: 'req', role: 'admin', who: '' };
 
 const startDate = () => parse(S.settings.startDate || '2026-11-01');
@@ -825,6 +825,21 @@ function viewTotals(v){
   });
   sprayT += '</table>';
 
+  // وحدات العناصر (دايمًا وحدة/فدان) + مصادر العنصر المختار
+  const ei = S.tEl || 0, miss = new Set();
+  const srcRows = new Map(), perCrop = crops.map(() => [0, 0, 0, 0, 0]);
+  crops.forEach((c, ci) => ag[c.name].forEach((a, f) => { const q = sum(a); if (!q) return;
+    const it = itemOf(f), an = it && it.an;
+    if (!an || !an.some(n => n > 0)) { miss.add(f); return; }
+    an.forEach((n, i) => { perCrop[ci][i] += q * n / 100; });
+    if (an[ei] > 0) { let r = srcRows.get(f); if (!r) { r = new Array(crops.length).fill(0); srcRows.set(f, r); } r[ci] += q * an[ei] / 100; } }));
+  const f2 = n => n ? fmt3(Math.round(n * 100) / 100) : '<span class="mut">–</span>';
+  const unitsT = `<table class="t"><tr><th>المحصول</th>${ELS.map(e => `<th>${e[1]}</th>`).join('')}</tr>${crops.map((c, ci) => perCrop[ci].some(n => n > 0) ? `<tr><td>${esc(c.name)}</td>${perCrop[ci].map(n => `<td>${f2(n)}</td>`).join('')}</tr>` : '').join('')}</table>`;
+  const srcSorted = [...srcRows.entries()].sort((a, b) => sum(b[1]) - sum(a[1]));
+  const srcTot = crops.map((c, ci) => perCrop[ci][ei]);
+  const srcT = `<table class="t"><tr><th>المصدر</th>${crops.map(c => `<th>${esc(c.name)}</th>`).join('')}<th class="ann">الإجمالي</th></tr>${srcSorted.map(([f, r]) => `<tr><td>${esc(f)} <span class="mut">(${fmt3(itemOf(f).an[ei])}%)</span></td>${r.map(n => `<td>${f2(n)}</td>`).join('')}<td class="ann">${f2(sum(r))}</td></tr>`).join('')}<tr class="tot"><td>إجمالي ${ELS[ei][1]}</td>${srcTot.map(n => `<td>${f2(n)}</td>`).join('')}<td>${f2(sum(srcTot))}</td></tr></table>`;
+  const missHtml = miss.size ? `<div style="padding:8px 12px;background:#fdecea;border-radius:8px;margin-top:8px;font-size:13px">⚠ أصناف مستخدمة وملهاش نسب عناصر في شيت أصناف_المخزن (مش داخلة في الحساب): <b>${[...miss].map(esc).join('، ')}</b></div>` : '';
+
   // جدول أسبوعي
   const all2 = S.tCrop === '*', wActual = all2 || actual;
   let weekly = `<table class="t"><tr><th>السماد</th>${Array.from({ length: 52 }, (_, i) => `<th title="${dm(weekStart(i + 1))}">${i + 1}</th>`).join('')}<th class="ann">السنة</th></tr>`;
@@ -843,6 +858,9 @@ function viewTotals(v){
       <div><label>الوحدة</label><select id="tMode"><option value="feddan" ${!actual ? 'selected' : ''}>كجم / فدان</option><option value="actual" ${actual ? 'selected' : ''}>كجم فعلي (× المساحة)</option></select></div>
       <div><label>الجدول الأسبوعي لـ</label><select id="tCrop"><option value="*" ${all2 ? 'selected' : ''}>كل المزرعة</option>${S.crops.map(c => `<option ${c.name === S.tCrop ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
     </div></div>
+    <div class="card"><h3>🧪 وحدات العناصر لكل محصول — وحدة/فدان (السنة كلها)</h3><p class="mut">كجم عنصر صافي للفدان، من كل الأصناف اللي فيها نسب. ثابتة دايمًا على الفدان.</p><div class="tw">${perCrop.some(r => r.some(n => n > 0)) ? unitsT : '<p class="mut" style="padding:12px">مفيش نسب عناصر متسجلة للأصناف المستخدمة.</p>'}</div>
+      <div style="margin-top:10px"><label>مصادر العنصر</label><select id="tEl">${ELS.map((e, i) => `<option value="${i}" ${i === ei ? 'selected' : ''}>${e[1]}</option>`).join('')}</select></div>
+      <div class="tw" style="margin-top:8px">${srcSorted.length ? srcT : '<p class="mut" style="padding:12px">مفيش أصناف بتدّي العنصر ده.</p>'}</div>${missHtml}</div>
     <div class="card"><h3>إجمالي السنة — كل سماد لكل محصول (${actual ? 'كجم فعلي' : 'كجم/فدان'})</h3><div class="tw">${ferts.length ? annual : '<p class="mut" style="padding:12px">لسه مفيش تسميد مسجل.</p>'}</div></div>
     ${spr.size ? `<div class="card"><h3>إجمالي السنة — كل مبيد لكل محصول (كمية اللتر × عدد اللترات)</h3><div class="tw">${sprayT}</div></div>` : ''}
     <details class="card"><summary style="font-weight:700;cursor:pointer">📅 التفصيل الأسبوعي (52 أسبوع)</summary><h3>إجمالي الأسبوع لكل سماد — ${all2 ? 'كل المزرعة (كجم فعلي)' : esc(S.tCrop) + (wActual ? ' (كجم فعلي)' : ' (كجم/فدان)')}</h3><div class="tw">${ferts.length ? weekly : '<p class="mut" style="padding:12px">لسه مفيش تسميد مسجل.</p>'}</div></details>
@@ -1085,6 +1103,7 @@ view.addEventListener('change', e => {
   if (t.id === 'cropSel') { if (S.dirty && !confirm('فيه تعديلات متحفظتش. تكمل من غير حفظ؟')) { t.value = S.crop; return; } S.crop = t.value; render(); return; }
   if (t.id === 'wsel') { setWeek(parseInt(t.value)); return; }
   if (t.id === 'tMode') { S.tMode = t.value; render(); return; }
+  if (t.id === 'tEl') { S.tEl = +t.value; render(); return; }
   if (t.id === 'tCrop') { S.tCrop = t.value; render(); return; }
   if (t.dataset && t.dataset.kind && t.value === '__new__') { onSelChange(t); markDirty(); }
 });
