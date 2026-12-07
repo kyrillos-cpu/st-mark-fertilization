@@ -136,14 +136,13 @@ table.wo td:first-child{white-space:nowrap}
 select:focus,input:focus,textarea:focus{outline:2px solid #a5d6a7;border-color:var(--g)}
 @keyframes fin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #view>*{animation:fin .2s ease both}
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.kpis{display:flex;gap:8px;margin:12px 0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.kpis::-webkit-scrollbar{display:none}.kpis .kpi{flex:1 0 136px;padding:9px 12px}.kpis .kpi .l,.kpis .kpi .s{white-space:nowrap}.kpis .kpi .v{font-size:24px}
 .kpi{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px 14px;box-shadow:var(--sh)}
 .kpi .l{font-size:12.5px;color:var(--mut)}.kpi .v{font-size:28px;font-weight:700;line-height:1.25;color:#17331b}.kpi .s{font-size:12.5px;color:var(--mut)}
 .kpi.bad .v{color:#b3261e}.kpi.ok .v{color:#1b6b2a}
 .kpi .mt{height:6px;border-radius:6px;background:#e3ece4;margin-top:8px;overflow:hidden}.kpi .mt b{display:block;height:100%;background:#257de0;border-radius:6px}
 .dgrid{display:grid;gap:0 12px}
-@media(max-width:759px){.kpi:last-child:nth-child(odd){grid-column:1/-1}}
-@media(min-width:760px){.kpis{grid-template-columns:repeat(5,1fr)}.dgrid{grid-template-columns:1fr 1fr}}
+@media(min-width:760px){.dgrid{grid-template-columns:1fr 1fr}}
 .ch h3{margin:0}.ch .sub2{color:var(--mut);font-size:12.5px;margin:2px 0 8px}
 .lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#555;margin:6px 0}
 .lg i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-left:5px;vertical-align:middle}
@@ -188,7 +187,7 @@ svg.lc text{font-size:13px;fill:#666;font-family:inherit}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 27</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 28</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <div id="cropbar"></div>
@@ -397,7 +396,7 @@ $('#reload').onclick = async () => {
 };
 
 /* ================= التنقل ================= */
-const TABS = [['home', 'الرئيسية'], ['dash', 'لوحة'], ['program', 'البرنامج'], ['totals', 'الإجماليات'], ['store', 'المخزن'], ['settings', 'فريق العمل']];
+const TABS = [['home', 'الرئيسية'], ['program', 'البرنامج'], ['totals', 'الإجماليات'], ['store', 'المخزن'], ['settings', 'فريق العمل']];
 const ICONS = { home: '🏠', dash: '📊', program: '📝', totals: 'Σ', store: '📦', settings: '👥', work: '📋' };
 function renderNav(){
   const lim = isStore() || isWorker();
@@ -410,7 +409,7 @@ $('#nav').addEventListener('click', e => {
   if (S.dirty && S.tab === 'program' && !confirm('فيه تعديلات متحفظتش. تكمل من غير حفظ؟')) return;
   S.dirty = false; S.tab = b.dataset.tab; renderNav(); render();
 });
-const CB_TABS = ['home', 'dash', 'program', 'totals'];
+const CB_TABS = ['home', 'program', 'totals'];
 function renderCropBar(){
   const cb = $('#cropbar'), show = CB_TABS.includes(S.tab) && S.crops && S.crops.length > 0 && !isStore() && !isWorker();
   cb.style.display = show ? 'block' : 'none';
@@ -431,12 +430,12 @@ $('#cropbar').addEventListener('click', e => {
 });
 function render(keep){
   const v = $('#view'), y = window.scrollY;
+  if (S.tab === 'dash') S.tab = 'home';
   S.dCrop = S.tCrop = S.fc || S.crop; renderCropBar();
   if (S.tab === 'work') viewWork(v);
   else if (S.tab === 'store') viewStore(v);
   else if (S.tab === 'home') viewHome(v);
   else if (S.tab === 'program') viewProgram(v);
-  else if (S.tab === 'dash') viewDash(v);
   else if (S.tab === 'totals') viewTotals(v);
   else if (S.tab === 'order') viewOrder(v);
   else viewSettings(v);
@@ -595,13 +594,16 @@ function homeParts(editable){
   return { w, ws, todayCard, cards, none, nFert, nSpray };
 }
 function viewHome(v){
-  const { w, ws, todayCard, cards, none, nFert, nSpray } = homeParts(true);
-  v.innerHTML = `${todayCard}${weekNav()}${expBar()}
+  CH = {}; TP = [];
+  const { w, ws, todayCard, cards, none, nFert, nSpray } = homeParts(true), D = dashParts(), ana = S.hsub === 'ana';
+  const seg = `<div class="seg noprint" style="margin:14px 0 4px"><button data-act="hsub" data-v="week" class="${ana ? '' : 'on'}">📋 برنامج الأسبوع</button><button data-act="hsub" data-v="ana" class="${ana ? 'on' : ''}">📊 التحليلات</button></div>`;
+  const weekPart = `${weekNav()}${expBar()}
     <div class="hero"><h2>برنامج أسبوع ${w}</h2>
       <div>من ${dayName(ws)} ${dm(ws)} إلى ${dayName(addDays(ws, 6))} ${dm(addDays(ws, 6))}</div>
       <div class="st"><span>${cards.length} محصول عليه برنامج</span><span>${nFert} صنف تسميد</span><span>${nSpray} صنف رش</span></div></div>
     ${cards.join('') || '<div class="card">مفيش برنامج مسجل للأسبوع ده. دوس "تعديل" على أي محصول أو افتح تاب البرنامج.</div>'}
     ${none.length ? `<div class="mut" style="margin:10px 0 4px">محاصيل من غير برنامج الأسبوع ده:</div>` + none.map(c => `<div class="hnone"><span>${esc(c.name)}</span><button class="btn sec sm" data-act="editcrop" data-crop="${esc(c.name)}">ابدأ البرنامج</button></div>`).join('') : ''}`;
+  v.innerHTML = `${D.kpis}${todayCard}${seg}${ana ? D.charts : weekPart}`;
 }
 
 /* ================= شاشة البرنامج ================= */
@@ -948,9 +950,8 @@ function stockChart(limit){
 }
 
 /* ================= شاشة اللوحة ================= */
-function viewDash(v){
-  CH = {}; TP = [];
-  if (!S.crops.length) { v.innerHTML = '<div class="card">ضيف محاصيل الأول من تاب البرنامج.</div>'; return; }
+function dashParts(){
+  if (!S.crops.length) return { kpis: '', charts: '<div class="card">ضيف محاصيل الأول من تاب البرنامج.</div>' };
   if (!S.dCrop || !S.crops.find(c => c.name === S.dCrop)) S.dCrop = S.crops[0].name;
   const cw = curWeek(), NA = nutAgg(), nd = NA.out[S.dCrop], cov = coverage();
   const B = [...balances().values()], openReq = S.store.requests.filter(r => r.status !== 'done' && r.week <= cw + 1).length;
@@ -981,7 +982,7 @@ function viewDash(v){
     ${tot ? `<div style="margin-top:12px"><div class="mut">طلبات الصرف: <b>${done}</b> اتصرفت من <b>${tot}</b></div><div class="thin" style="margin-top:4px"><b style="width:${(done / tot * 100).toFixed(1)}%;background:${ST_OK}"></b><b style="width:${((tot - done) / tot * 100).toFixed(1)}%;background:#cfd8cf"></b></div></div>` : ''}</div>`;
   const covC = `<div class="card ch"><h3>🗓️ اكتمال البرنامج السنوي</h3><div class="sub2">عدد الأسابيع اللي عليها برنامج من 52</div>${S.crops.map(c => { const n = cov[c.name].size, k = tp([{ t: c.name }, { n: 'أسابيع عليها برنامج', v: String(n) + ' / 52' }]);
     return `<div class="cov" data-tp="${k}"><span class="sl" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span><div class="thin"><b style="width:${(n / 52 * 100).toFixed(1)}%;background:${VC[0]}"></b></div><span class="sv" style="font-weight:700;direction:ltr;text-align:left">${n}</span></div>`; }).join('')}</div>`;
-  v.innerHTML = kpis + sel + lineC + `<div class="dgrid">${cropsC}${topC}${reqC}${covC}</div>`;
+  return { kpis, charts: lineC + `<div class="dgrid">${cropsC}${topC}${reqC}${covC}</div>` };
 }
 
 /* ================= شاشة الإجماليات ================= */
@@ -1320,6 +1321,7 @@ view.addEventListener('click', async e => {
   switch (act) {
     case 'expdf': exportPdf(); break;
     case 'exxl': exportXlsx(); break;
+    case 'hsub': S.hsub = b.dataset.v; render(); break;
     case 'editcrop': S.crop = b.dataset.crop; S.fc = S.crop; S.tab = 'program'; renderNav(); render(); break;
     case 'wprev': setWeek(S.week - 1); break;
     case 'wnext': setWeek(S.week + 1); break;
