@@ -125,10 +125,10 @@ table.wo td:first-child{white-space:nowrap}
 .seg button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .row3s{display:grid;grid-template-columns:1fr 80px 80px;gap:6px}
 
-#cropbar{position:sticky;z-index:19;background:linear-gradient(180deg,#dcebe2,rgba(220,235,226,.92));backdrop-filter:blur(6px);padding:8px 12px;border-bottom:1px solid #cfe0d5;display:none}
-#cropbar .cb{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:1100px;margin:0 auto}
+#cropbar{background:linear-gradient(180deg,#dcebe2,#e6f0ea);padding:6px 10px;border-bottom:1px solid #cfe0d5;display:none}
+#cropbar .cb{display:flex;flex-wrap:wrap;gap:5px;max-width:1100px;margin:0 auto}
 #cropbar .cb::-webkit-scrollbar{display:none}
-#cropbar button{flex:0 0 auto;border:1px solid #cfe0d5;background:#fff;border-radius:20px;padding:7px 14px;font:inherit;font-size:13.5px;color:#486555;cursor:pointer;white-space:nowrap}
+#cropbar button{flex:0 0 auto;border:1px solid #cfe0d5;background:#fff;border-radius:14px;padding:3px 10px;font:inherit;font-size:12px;color:#486555;cursor:pointer;white-space:nowrap}
 #cropbar button.on{background:var(--g);color:#fff;border-color:var(--g);font-weight:700;box-shadow:0 2px 6px rgba(47,125,91,.3)}
 .stk3{padding:8px 0;border-top:1px solid #edf2ee}.stk3:first-of-type{border-top:0}
 .stk3 .top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:5px}
@@ -187,7 +187,7 @@ svg.lc text{font-size:13px;fill:#666;font-family:inherit}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 28</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 29</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <div id="cropbar"></div>
@@ -414,7 +414,6 @@ function renderCropBar(){
   const cb = $('#cropbar'), show = CB_TABS.includes(S.tab) && S.crops && S.crops.length > 0 && !isStore() && !isWorker();
   cb.style.display = show ? 'block' : 'none';
   if (!show) return;
-  cb.style.top = $('#nav').offsetHeight + 'px';
   const all = S.tab === 'home' || S.tab === 'totals', cur = S.fc || (all ? '' : S.crop);
   cb.innerHTML = '<div class="cb">' + (all ? `<button data-fc="" class="${cur === '' ? 'on' : ''}">الكل</button>` : '')
     + S.crops.map(c => `<button data-fc="${esc(c.name)}" class="${cur === c.name ? 'on' : ''}">${esc(c.name)}</button>`).join('')
