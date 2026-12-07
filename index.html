@@ -187,7 +187,7 @@ svg.lc text{font-size:13px;fill:#666;font-family:inherit}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 29</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 30</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <div id="cropbar"></div>
@@ -594,15 +594,15 @@ function homeParts(editable){
 }
 function viewHome(v){
   CH = {}; TP = [];
-  const { w, ws, todayCard, cards, none, nFert, nSpray } = homeParts(true), D = dashParts(), ana = S.hsub === 'ana';
-  const seg = `<div class="seg noprint" style="margin:14px 0 4px"><button data-act="hsub" data-v="week" class="${ana ? '' : 'on'}">📋 برنامج الأسبوع</button><button data-act="hsub" data-v="ana" class="${ana ? 'on' : ''}">📊 التحليلات</button></div>`;
+  const { w, ws, todayCard, cards, none, nFert, nSpray } = homeParts(true), D = dashParts(), ana = S.hsub !== 'week';
+  const seg = `<div class="seg noprint" style="margin:10px 0 2px"><button data-act="hsub" data-v="ana" class="${ana ? 'on' : ''}">📊 التحليلات</button><button data-act="hsub" data-v="week" class="${ana ? '' : 'on'}">📋 برنامج الأسبوع</button></div>`;
   const weekPart = `${weekNav()}${expBar()}
     <div class="hero"><h2>برنامج أسبوع ${w}</h2>
       <div>من ${dayName(ws)} ${dm(ws)} إلى ${dayName(addDays(ws, 6))} ${dm(addDays(ws, 6))}</div>
       <div class="st"><span>${cards.length} محصول عليه برنامج</span><span>${nFert} صنف تسميد</span><span>${nSpray} صنف رش</span></div></div>
     ${cards.join('') || '<div class="card">مفيش برنامج مسجل للأسبوع ده. دوس "تعديل" على أي محصول أو افتح تاب البرنامج.</div>'}
     ${none.length ? `<div class="mut" style="margin:10px 0 4px">محاصيل من غير برنامج الأسبوع ده:</div>` + none.map(c => `<div class="hnone"><span>${esc(c.name)}</span><button class="btn sec sm" data-act="editcrop" data-crop="${esc(c.name)}">ابدأ البرنامج</button></div>`).join('') : ''}`;
-  v.innerHTML = `${D.kpis}${todayCard}${seg}${ana ? D.charts : weekPart}`;
+  v.innerHTML = `${seg}${D.kpis}${todayCard}${ana ? D.charts : weekPart}`;
 }
 
 /* ================= شاشة البرنامج ================= */
