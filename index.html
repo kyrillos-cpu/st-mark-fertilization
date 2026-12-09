@@ -125,6 +125,7 @@ table.wo td:first-child{white-space:nowrap}
 .seg button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .row3s{display:grid;grid-template-columns:1fr 80px 80px;gap:6px}
 
+table.wk tr.ch2 td{background:#e9f3ed;border-top:2px solid #cfe0d5}table.wk .tg{display:inline-block;margin:2px 3px 2px 0}table.wk td{vertical-align:top}
 #cropbar{background:linear-gradient(180deg,#dcebe2,#e6f0ea);padding:6px 10px;border-bottom:1px solid #cfe0d5;display:none}
 #cropbar .cb{display:flex;flex-wrap:wrap;gap:5px;max-width:1100px;margin:0 auto}
 #cropbar .cb::-webkit-scrollbar{display:none}
@@ -187,7 +188,7 @@ svg.lc text{font-size:13px;fill:#666;font-family:inherit}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 30</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 32</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <div id="cropbar"></div>
@@ -550,7 +551,7 @@ function viewWork(v){
 /* ================= الرئيسية ================= */
 function homeParts(editable){
   const w = S.week, ws = weekStart(w), od = S.orders[w] || {}, todayIso = iso(new Date());
-  const cards = [], none = [], crs = S.fc ? S.crops.filter(c => c.name === S.fc) : S.crops;
+  const cards = [], none = [], compact = [], crs = S.fc ? S.crops.filter(c => c.name === S.fc) : S.crops;
   let nFert = 0, nSpray = 0;
   crs.forEach(c => {
     const rows = Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i); return { d, o: S.program.get(c.name + '|' + iso(d)) }; });
@@ -568,6 +569,12 @@ function homeParts(editable){
       return tr(r.d, `<td>${esc(o.stage)}</td><td>${o.irr ? `<span class="tg ir">${esc(o.irr)} د × ${esc(o.freq || 1)}</span>` : ''}</td><td>${o.f.filter(x => x.n && parseFloat(x.q)).map(x => `<div><span class="tg fe">${esc(x.n)} <b>${fmt(x.q)}</b></span></div>`).join('')}</td>`); }).join('');
     const sRows = has.filter(r => sprayEach(r.o).length).map(r => tr(r.d, `<td>${sprayEach(r.o).map(s => `<div><span class="tg sp">${esc(spOne(s))}</span></div>`).join('')}</td>`)).join('');
     const mRows = has.filter(r => r.o.mech).map(r => tr(r.d, `<td><span class="tg me">${esc(r.o.mech)}</span>${r.o.notes ? '<div class="mut">' + esc(r.o.notes) + '</div>' : ''}</td>`)).join('');
+    const asgL = [['تسميد', a.fert, a.fertStore], ['رش', a.spray, a.sprayStore], ['ميكانيكا', a.mech, '']].map(([t, x, y]) => { const n = nm(x).concat(nm(y)); return n.length ? t + ': <b>' + [...new Set(n)].map(me).join('، ') + '</b>' : ''; }).filter(Boolean).join(' · ');
+    const dayRows = has.map(r => { const o = r.o, f = o.f.filter(x => x.n && parseFloat(x.q)), sp = sprayEach(o);
+      return `<tr class="${iso(r.d) === todayIso ? 'td' : ''}"><td class="dy">${dayName(r.d)}<small>${dm(r.d)}</small></td>
+        <td>${o.irr ? `<span class="tg ir">💧 ${esc(o.irr)} د × ${esc(o.freq || 1)}</span>` : ''}${f.map(x => `<span class="tg fe">${esc(x.n)} <b>${fmt(x.q)}</b></span>`).join('')}${o.stage ? `<div class="mut">${esc(o.stage)}</div>` : ''}</td>
+        <td>${sp.map(x => `<div><span class="tg sp">${esc(spOne(x))}</span></div>`).join('')}${o.mech ? `<div><span class="tg me">🚜 ${esc(o.mech)}</span></div>` : ''}${o.notes ? `<div class="mut">${esc(o.notes)}</div>` : ''}</td></tr>`; }).join('');
+    compact.push(`<tr class="ch2"><td colspan="3"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(c.name)}</b> <span class="mut">${c.area ? c.area + ' فدان' : ''}</span></div>${editable ? `<button class="btn sec sm" data-act="editcrop" data-crop="${esc(c.name)}">تعديل</button>` : ''}</div>${asgL ? `<div class="mut" style="margin-top:3px">${asgL}</div>` : ''}</td></tr>${dayRows}`);
     cards.push(`<div class="hc"><div class="hh"><div><b>${esc(c.name)}</b> <span class="mut">${c.area ? '— ' + c.area + ' فدان' : ''}</span></div>
       ${editable ? `<button class="btn sec sm" data-act="editcrop" data-crop="${esc(c.name)}">تعديل</button>` : ''}</div>
       ${sec('💧 الري والتسميد (كجم/فدان)', who(a.fert, a.fertStore), '<th>المرحلة</th><th>الري</th><th>التسميد</th>', fRows)}
@@ -590,19 +597,17 @@ function homeParts(editable){
     ${trows.length ? `<div class="tw" style="border:0;border-radius:0;max-height:none"><table style="min-width:0"><tr><th>المحصول</th><th>التسميد (كجم فعلي)</th><th>الرش</th></tr>${trows.join('')}</table></div>
     <div style="padding:8px 12px;background:#fffdf3;font-size:13px"><b>الإجمالي:</b> ${[...ftot.entries()].map(([n, x]) => esc(n) + ' ' + fmt3(x) + ' كجم').concat([...stot2.entries()].map(([k, x]) => { const [n, u] = k.split('|'); return esc(n) + ' ' + fmt3(x) + ' ' + u; })).join(' · ') || '—'}</div>`
     : '<div style="padding:12px" class="mut">مفيش تسميد أو رش النهارده في أي محصول.</div>'}</div>`;
-  return { w, ws, todayCard, cards, none, nFert, nSpray };
+  return { w, ws, todayCard, cards, compact, none, nFert, nSpray };
 }
 function viewHome(v){
   CH = {}; TP = [];
-  const { w, ws, todayCard, cards, none, nFert, nSpray } = homeParts(true), D = dashParts(), ana = S.hsub !== 'week';
-  const seg = `<div class="seg noprint" style="margin:10px 0 2px"><button data-act="hsub" data-v="ana" class="${ana ? 'on' : ''}">📊 التحليلات</button><button data-act="hsub" data-v="week" class="${ana ? '' : 'on'}">📋 برنامج الأسبوع</button></div>`;
-  const weekPart = `${weekNav()}${expBar()}
-    <div class="hero"><h2>برنامج أسبوع ${w}</h2>
-      <div>من ${dayName(ws)} ${dm(ws)} إلى ${dayName(addDays(ws, 6))} ${dm(addDays(ws, 6))}</div>
-      <div class="st"><span>${cards.length} محصول عليه برنامج</span><span>${nFert} صنف تسميد</span><span>${nSpray} صنف رش</span></div></div>
-    ${cards.join('') || '<div class="card">مفيش برنامج مسجل للأسبوع ده. دوس "تعديل" على أي محصول أو افتح تاب البرنامج.</div>'}
-    ${none.length ? `<div class="mut" style="margin:10px 0 4px">محاصيل من غير برنامج الأسبوع ده:</div>` + none.map(c => `<div class="hnone"><span>${esc(c.name)}</span><button class="btn sec sm" data-act="editcrop" data-crop="${esc(c.name)}">ابدأ البرنامج</button></div>`).join('') : ''}`;
-  v.innerHTML = `${seg}${D.kpis}${todayCard}${ana ? D.charts : weekPart}`;
+  const { w, ws, todayCard, compact, none, nFert, nSpray } = homeParts(true), D = dashParts();
+  const weekCard = `<div class="hc"><div class="hh"><div><b>📅 برنامج أسبوع ${w}</b> <span class="mut">${dm(ws)} – ${dm(addDays(ws, 6))}</span></div>
+      <span class="mut">${compact.length} محصول · ${nFert} تسميد · ${nSpray} رش</span></div>
+    <div style="padding:6px 10px 2px">${weekNav()}${expBar()}</div>
+    ${compact.length ? `<div class="tw" style="border:0;border-radius:0;max-height:none"><table class="wk" style="min-width:0"><tr><th>اليوم</th><th>الري والتسميد (كجم/فدان)</th><th>الرش والميكانيكا</th></tr>${compact.join('')}</table></div>` : '<div style="padding:12px" class="mut">مفيش برنامج مسجل للأسبوع ده. افتح تاب البرنامج وابدأ.</div>'}
+    ${none.length ? `<div style="padding:8px 12px" class="mut">من غير برنامج الأسبوع ده: ${none.map(c => `<button class="btn sec sm" style="margin:2px" data-act="editcrop" data-crop="${esc(c.name)}">${esc(c.name)}</button>`).join('')}</div>` : ''}</div>`;
+  v.innerHTML = `${todayCard}${weekCard}<h2 style="margin:20px 2px 0;font-size:17px">📊 التحليلات</h2>${D.kpis}${D.charts}`;
 }
 
 /* ================= شاشة البرنامج ================= */
