@@ -135,6 +135,11 @@ table.tb2 .today{background:#fff8e1}table.tb2 td.cell{cursor:pointer}table.tb2 t
 .lg2{display:flex;gap:12px;font-size:11px;color:var(--mut);padding:5px 10px;flex-wrap:wrap}
 .tdc{margin:8px 0!important}.tdc td,.tdc th{padding:3px 6px!important;font-size:12px}.tdc .dy small{display:inline;margin-right:5px}.tdc .tg{margin:1px 2px}
 .hdet{margin:4px 8px 6px;padding:6px 10px;background:#f4f8f5;border-radius:10px;font-size:13px;line-height:1.8}
+table.tdm{border-collapse:collapse;width:100%;min-width:0!important;font-size:11.5px;table-layout:auto}
+table.tdm th,table.tdm td{border:1px solid #f0e6c8;padding:3px 4px;text-align:center;white-space:nowrap}
+table.tdm th{background:#fffbea;font-weight:700;line-height:1.2;white-space:normal;vertical-align:bottom}table.tdm th small{display:block;font-weight:400;color:var(--mut);font-size:10px}
+table.tdm td.n,table.tdm th:first-child{text-align:right;font-weight:700;position:sticky;right:0;background:#fffdf3;z-index:1}
+table.tdm tr.tt td{background:#fff3cd;font-weight:700}
 #cropbar{background:linear-gradient(180deg,#dcebe2,#e6f0ea);padding:5px 10px;border-bottom:1px solid #cfe0d5;display:none}
 #cropbar .cb{display:flex;flex-wrap:wrap;gap:5px;max-width:1100px;margin:0 auto}
 #cropbar .cb::-webkit-scrollbar{display:none}
@@ -197,7 +202,7 @@ svg.lc text{font-size:13px;fill:#666;font-family:inherit}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 35</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 36</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <div id="cropbar"></div>
@@ -591,22 +596,27 @@ function homeParts(editable){
       ${sec('🧴 رش الأسبوع', who(a.spray, a.sprayStore), '<th>الرش (على اللتر)</th>', sRows)}
       ${sec('🚜 المعاملات الميكانيكية', who(a.mech, ''), '<th>المعاملة / ملاحظات</th>', mRows)}</div>`);
   });
-  // ===== تشغيل اليوم =====
-  const tNow = new Date(), trows = [], ftot = new Map(), stot2 = new Map();
+  // ===== تشغيل اليوم: صفوف المحاصيل × أعمدة الأصناف =====
+  const tNow = new Date(), fCols = new Map(), sCols = new Map(), fRowsT = [], sRowsT = [];
   crs.forEach(c => {
     const o = S.program.get(c.name + '|' + todayIso); if (!o) return;
-    const fs = o.f.filter(x => x.n && parseFloat(x.q));
-    if (!fs.length && !o.spray) return;
-    fs.forEach(x => ftot.set(x.n, (ftot.get(x.n) || 0) + x.q * c.area));
-    sprayEach(o).forEach(s => { if (s.tot) { const k = s.n + '|' + s.u; stot2.set(k, (stot2.get(k) || 0) + s.tot); } });
-    trows.push(`<tr><td class="dy">${esc(c.name)}<small>${c.area} فدان</small></td>
-      <td>${fs.map(x => `<div><span class="tg fe">${esc(x.n)} <b>${fmt3(x.q * c.area)}</b> كجم <span class="mut">(${fmt(x.q)}/فدان)</span></span></div>`).join('') || '<span class="mut">—</span>'}</td>
-      <td>${o.spray ? `<span class="tg sp">${esc(sprayTxt(o))}</span>` : '<span class="mut">—</span>'}</td></tr>`);
+    const fr = {}, sr = {};
+    o.f.filter(x => x.n && parseFloat(x.q)).forEach(x => { const kg = x.q * c.area; fr[x.n] = (fr[x.n] || 0) + kg; fCols.set(x.n, (fCols.get(x.n) || 0) + kg); });
+    sprayEach(o).forEach(x => { if (!x.tot) return; const k = x.n + '|' + x.u; sr[k] = (sr[k] || 0) + x.tot; sCols.set(k, (sCols.get(k) || 0) + x.tot); });
+    if (Object.keys(fr).length) fRowsT.push({ c, v: fr });
+    if (Object.keys(sr).length) sRowsT.push({ c, v: sr });
   });
-  const todayCard = `<div class="hc tdc" style="border-color:#f9a825"><div class="hh" style="background:#fff8e1;padding:6px 10px"><div><b>⚡ تشغيل اليوم</b> <span class="mut">${dayName(tNow)} ${dm(tNow)}</span></div><span class="chip s1">${trows.length} محصول</span></div>
-    ${trows.length ? `<div class="tw" style="border:0;border-radius:0;max-height:none"><table style="min-width:0"><tr><th>المحصول</th><th>التسميد (كجم فعلي)</th><th>الرش</th></tr>${trows.join('')}</table></div>
-    <div style="padding:5px 10px;background:#fffdf3;font-size:12px"><b>الإجمالي:</b> ${[...ftot.entries()].map(([n, x]) => esc(n) + ' ' + fmt3(x) + ' كجم').concat([...stot2.entries()].map(([k, x]) => { const [n, u] = k.split('|'); return esc(n) + ' ' + fmt3(x) + ' ' + u; })).join(' · ') || '—'}</div>`
-    : '<div style="padding:12px" class="mut">مفيش تسميد أو رش النهارده في أي محصول.</div>'}</div>`;
+  const mtx = (cols, rowsT, label, fm, unitOf) => {
+    if (!rowsT.length) return '';
+    const keys = [...cols.keys()].sort((x, y) => cols.get(y) - cols.get(x));
+    return `<div class="tw" style="border:0;border-radius:0;max-height:none"><table class="tdm"><tr><th>${label}</th>${keys.map(k => `<th>${esc(unitOf(k).n)}${unitOf(k).u ? `<small>${esc(unitOf(k).u)}</small>` : ''}</th>`).join('')}</tr>
+      ${rowsT.map(r => `<tr><td class="n">${esc(r.c.name)}</td>${keys.map(k => `<td>${r.v[k] ? fm(r.v[k]) : '<span class="mut">·</span>'}</td>`).join('')}</tr>`).join('')}
+      <tr class="tt"><td class="n">الإجمالي</td>${keys.map(k => `<td>${fm(cols.get(k))}</td>`).join('')}</tr></table></div>`;
+  };
+  const nTodayCrops = new Set(fRowsT.concat(sRowsT).map(r => r.c.name)).size;
+  const fT = mtx(fCols, fRowsT, 'تسميد (كجم فعلي)', fmt3, k => ({ n: k, u: '' })), sT = mtx(sCols, sRowsT, 'رش', fmt3, k => { const [n, u] = k.split('|'); return { n, u }; });
+  const todayCard = `<div class="hc tdc" style="border-color:#f9a825"><div class="hh" style="background:#fff8e1;padding:6px 10px"><div><b>⚡ تشغيل اليوم</b> <span class="mut">${dayName(tNow)} ${dm(tNow)}</span></div><span class="chip s1">${nTodayCrops} محصول</span></div>
+    ${nTodayCrops ? fT + sT : '<div style="padding:12px" class="mut">مفيش تسميد أو رش النهارده في أي محصول.</div>'}</div>`;
   return { w, ws, todayCard, cards, compact, grid, none, nFert, nSpray };
 }
 const DN3 = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
