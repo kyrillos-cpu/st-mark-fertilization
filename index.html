@@ -16,14 +16,14 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:linear-gradient(180deg,#dcebe2 0,#eaf2ed 260px,#f2f6f3 100%) fixed;color:var(--tx);padding-bottom:24px;font-size:15px}
-header{background:linear-gradient(135deg,#1f5c46 0%,#2f7d5b 58%,#4a9a78 100%);color:#fff;padding:12px 14px;box-shadow:0 2px 12px rgba(31,92,70,.22);position:relative;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{background:linear-gradient(135deg,#1f5c46 0%,#2f7d5b 58%,#4a9a78 100%);color:#fff;padding:7px 12px;box-shadow:0 2px 12px rgba(31,92,70,.22);position:relative;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px}
 header h1{font-size:17px;margin:0}
 header>span{display:flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap}header>div{min-width:0}header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{padding:6px 10px!important}
 header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:7px 12px;font:inherit}
 nav{position:sticky;top:0;display:flex;overflow-x:auto;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--bd);box-shadow:0 2px 6px rgba(0,0,0,.06);z-index:20;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:1 0 auto;min-width:64px;padding:8px 10px 7px;border:0;background:none;font:inherit;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
-nav button .ic{font-size:18px;line-height:1.2}
+nav button{flex:1 0 auto;min-width:56px;padding:4px 8px 4px;border:0;background:none;font:inherit;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+nav button .ic{font-size:16px;line-height:1.15}
 nav button.on{color:var(--g);font-weight:700;border-bottom-color:var(--g);background:var(--g2)}
 main{padding:12px;max-width:1100px;margin:0 auto}
 select,input,textarea{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;width:100%;background:#fff;color:var(--tx)}
@@ -126,7 +126,16 @@ table.wo td:first-child{white-space:nowrap}
 .row3s{display:grid;grid-template-columns:1fr 80px 80px;gap:6px}
 
 table.wk tr.ch2 td{background:#e9f3ed;border-top:2px solid #cfe0d5}table.wk .tg{display:inline-block;margin:2px 3px 2px 0}table.wk td{vertical-align:top}
-#cropbar{background:linear-gradient(180deg,#dcebe2,#e6f0ea);padding:6px 10px;border-bottom:1px solid #cfe0d5;display:none}
+table.tb2,.hc table.tb2{min-width:0!important;width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}
+table.tb2 th,table.tb2 td{border:1px solid #e6ebe6;text-align:center;padding:1px 0;height:26px}
+table.tb2 th{background:#f4f8f5;color:var(--mut);font-weight:700;line-height:1.15}table.tb2 th small{display:block;font-weight:400;font-size:10px}
+table.tb2 td.n{text-align:right;padding-right:6px;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fafcfa}
+table.tb2 .today{background:#fff8e1}table.tb2 td.cell{cursor:pointer}table.tb2 td.sel{outline:2px solid var(--g);outline-offset:-2px;background:#e3f1e9}
+.d{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 1px}.d.f{background:#378ADD}.d.s{background:#EF9F27}.d.i{background:#5DCAA5}.d.m{background:#9a7fd1}
+.lg2{display:flex;gap:12px;font-size:11px;color:var(--mut);padding:5px 10px;flex-wrap:wrap}
+.tdc{margin:8px 0!important}.tdc td,.tdc th{padding:3px 6px!important;font-size:12px}.tdc .dy small{display:inline;margin-right:5px}.tdc .tg{margin:1px 2px}
+.hdet{margin:4px 8px 6px;padding:6px 10px;background:#f4f8f5;border-radius:10px;font-size:13px;line-height:1.8}
+#cropbar{background:linear-gradient(180deg,#dcebe2,#e6f0ea);padding:5px 10px;border-bottom:1px solid #cfe0d5;display:none}
 #cropbar .cb{display:flex;flex-wrap:wrap;gap:5px;max-width:1100px;margin:0 auto}
 #cropbar .cb::-webkit-scrollbar{display:none}
 #cropbar button{flex:0 0 auto;border:1px solid #cfe0d5;background:#fff;border-radius:14px;padding:3px 10px;font:inherit;font-size:12px;color:#486555;cursor:pointer;white-space:nowrap}
@@ -137,7 +146,7 @@ table.wk tr.ch2 td{background:#e9f3ed;border-top:2px solid #cfe0d5}table.wk .tg{
 select:focus,input:focus,textarea:focus{outline:2px solid #a5d6a7;border-color:var(--g)}
 @keyframes fin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #view>*{animation:fin .2s ease both}
-.kpis{display:flex;gap:8px;margin:12px 0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.kpis::-webkit-scrollbar{display:none}.kpis .kpi{flex:1 0 136px;padding:9px 12px}.kpis .kpi .l,.kpis .kpi .s{white-space:nowrap}.kpis .kpi .v{font-size:24px}
+.kpis{display:flex;gap:8px;margin:12px 0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.kpis::-webkit-scrollbar{display:none}.kpis{margin:8px 0}.kpis .kpi{flex:1 1 0;min-width:0;padding:4px 6px;border-radius:12px;text-align:center}.kpis .kpi .l{font-size:10.5px;line-height:1.2;white-space:normal}.kpis .kpi .s{display:none}.kpis .kpi .v{font-size:17px;line-height:1.2}.kpis .kpi .mt{display:none}.kpis .kpi .v{font-size:24px}
 .kpi{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px 14px;box-shadow:var(--sh)}
 .kpi .l{font-size:12.5px;color:var(--mut)}.kpi .v{font-size:28px;font-weight:700;line-height:1.25;color:#17331b}.kpi .s{font-size:12.5px;color:var(--mut)}
 .kpi.bad .v{color:#b3261e}.kpi.ok .v{color:#1b6b2a}
@@ -188,7 +197,7 @@ svg.lc text{font-size:13px;fill:#666;font-family:inherit}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 32</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 34</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <div id="cropbar"></div>
@@ -551,10 +560,11 @@ function viewWork(v){
 /* ================= الرئيسية ================= */
 function homeParts(editable){
   const w = S.week, ws = weekStart(w), od = S.orders[w] || {}, todayIso = iso(new Date());
-  const cards = [], none = [], compact = [], crs = S.fc ? S.crops.filter(c => c.name === S.fc) : S.crops;
+  const cards = [], none = [], compact = [], grid = [], crs = S.fc ? S.crops.filter(c => c.name === S.fc) : S.crops;
   let nFert = 0, nSpray = 0;
   crs.forEach(c => {
     const rows = Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i); return { d, o: S.program.get(c.name + '|' + iso(d)) }; });
+    grid.push({ c, days: rows.map(r => { const o = r.o; return { d: r.d, o, f: !!(o && o.f.some(x => x.n && parseFloat(x.q))), s: !!(o && sprayEach(o).length), i: !!(o && o.irr), m: !!(o && o.mech) }; }) });
     const has = rows.filter(r => r.o && hasWork(r.o));
     if (!has.length) { none.push(c); return; }
     const irr = has.filter(r => r.o.irr).length, fe = new Set(), sp = new Set();
@@ -593,21 +603,33 @@ function homeParts(editable){
       <td>${fs.map(x => `<div><span class="tg fe">${esc(x.n)} <b>${fmt3(x.q * c.area)}</b> كجم <span class="mut">(${fmt(x.q)}/فدان)</span></span></div>`).join('') || '<span class="mut">—</span>'}</td>
       <td>${o.spray ? `<span class="tg sp">${esc(sprayTxt(o))}</span>` : '<span class="mut">—</span>'}</td></tr>`);
   });
-  const todayCard = `<div class="hc" style="border-color:#f9a825"><div class="hh" style="background:#fff8e1"><div><b>⚡ تشغيل اليوم</b> <span class="mut">${dayName(tNow)} ${dm(tNow)}</span></div><span class="chip s1">${trows.length} محصول</span></div>
+  const todayCard = `<div class="hc tdc" style="border-color:#f9a825"><div class="hh" style="background:#fff8e1;padding:6px 10px"><div><b>⚡ تشغيل اليوم</b> <span class="mut">${dayName(tNow)} ${dm(tNow)}</span></div><span class="chip s1">${trows.length} محصول</span></div>
     ${trows.length ? `<div class="tw" style="border:0;border-radius:0;max-height:none"><table style="min-width:0"><tr><th>المحصول</th><th>التسميد (كجم فعلي)</th><th>الرش</th></tr>${trows.join('')}</table></div>
-    <div style="padding:8px 12px;background:#fffdf3;font-size:13px"><b>الإجمالي:</b> ${[...ftot.entries()].map(([n, x]) => esc(n) + ' ' + fmt3(x) + ' كجم').concat([...stot2.entries()].map(([k, x]) => { const [n, u] = k.split('|'); return esc(n) + ' ' + fmt3(x) + ' ' + u; })).join(' · ') || '—'}</div>`
+    <div style="padding:5px 10px;background:#fffdf3;font-size:12px"><b>الإجمالي:</b> ${[...ftot.entries()].map(([n, x]) => esc(n) + ' ' + fmt3(x) + ' كجم').concat([...stot2.entries()].map(([k, x]) => { const [n, u] = k.split('|'); return esc(n) + ' ' + fmt3(x) + ' ' + u; })).join(' · ') || '—'}</div>`
     : '<div style="padding:12px" class="mut">مفيش تسميد أو رش النهارده في أي محصول.</div>'}</div>`;
-  return { w, ws, todayCard, cards, compact, none, nFert, nSpray };
+  return { w, ws, todayCard, cards, compact, grid, none, nFert, nSpray };
+}
+const DN3 = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+function hDetail(k){
+  if (!k) return '<div class="hdet mut">دوس على أي خلية تشوف تفاصيلها.</div>';
+  const o = S.program.get(k), [cn, di] = k.split('|'), d = new Date(di + 'T00:00:00');
+  const f = o ? o.f.filter(x => x.n && parseFloat(x.q)) : [], sp = o ? sprayEach(o) : [];
+  const body = !o || !(f.length || sp.length || o.irr || o.mech) ? '<span class="mut">مفيش شغل في اليوم ده.</span>'
+    : `${o.stage ? `<div class="mut">${esc(o.stage)}</div>` : ''}${o.irr ? `<div><span class="tg ir">💧 ${esc(o.irr)} د × ${esc(o.freq || 1)}</span></div>` : ''}${f.length ? `<div>${f.map(x => `<span class="tg fe">${esc(x.n)} <b>${fmt(x.q)}</b></span>`).join('')} <span class="mut">كجم/فدان</span></div>` : ''}${sp.map(x => `<div><span class="tg sp">${esc(spOne(x))}</span></div>`).join('')}${o.mech ? `<div><span class="tg me">🚜 ${esc(o.mech)}</span></div>` : ''}${o.notes ? `<div class="mut">${esc(o.notes)}</div>` : ''}`;
+  return `<div class="hdet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(cn)} — ${dayName(d)} ${dm(d)}</b><button class="btn sec sm" data-act="editcrop" data-crop="${esc(cn)}">تعديل</button></div>${body}</div>`;
 }
 function viewHome(v){
   CH = {}; TP = [];
-  const { w, ws, todayCard, compact, none, nFert, nSpray } = homeParts(true), D = dashParts();
-  const weekCard = `<div class="hc"><div class="hh"><div><b>📅 برنامج أسبوع ${w}</b> <span class="mut">${dm(ws)} – ${dm(addDays(ws, 6))}</span></div>
-      <span class="mut">${compact.length} محصول · ${nFert} تسميد · ${nSpray} رش</span></div>
-    <div style="padding:6px 10px 2px">${weekNav()}${expBar()}</div>
-    ${compact.length ? `<div class="tw" style="border:0;border-radius:0;max-height:none"><table class="wk" style="min-width:0"><tr><th>اليوم</th><th>الري والتسميد (كجم/فدان)</th><th>الرش والميكانيكا</th></tr>${compact.join('')}</table></div>` : '<div style="padding:12px" class="mut">مفيش برنامج مسجل للأسبوع ده. افتح تاب البرنامج وابدأ.</div>'}
-    ${none.length ? `<div style="padding:8px 12px" class="mut">من غير برنامج الأسبوع ده: ${none.map(c => `<button class="btn sec sm" style="margin:2px" data-act="editcrop" data-crop="${esc(c.name)}">${esc(c.name)}</button>`).join('')}</div>` : ''}</div>`;
-  v.innerHTML = `${todayCard}${weekCard}<h2 style="margin:20px 2px 0;font-size:17px">📊 التحليلات</h2>${D.kpis}${D.charts}`;
+  const { w, ws, todayCard, grid, nFert, nSpray } = homeParts(true), D = dashParts(), todayIso = iso(new Date());
+  if (S.hsel && S.fc && !S.hsel.startsWith(S.fc + '|')) S.hsel = '';
+  const head = `<tr><th style="width:64px">المحصول</th>${Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i); return `<th class="${iso(d) === todayIso ? 'today' : ''}">${DN3[d.getDay()]}<small>${d.getDate()}</small></th>`; }).join('')}</tr>`;
+  const rowsH = grid.map(g => `<tr><td class="n">${esc(g.c.name)}</td>${g.days.map(x => { const k = g.c.name + '|' + iso(x.d), dots = (x.f ? '<i class="d f"></i>' : '') + (x.s ? '<i class="d s"></i>' : '') + (x.m ? '<i class="d m"></i>' : '') + (x.i && !x.f && !x.s ? '<i class="d i"></i>' : '');
+    return `<td class="cell ${iso(x.d) === todayIso ? 'today' : ''} ${S.hsel === k ? 'sel' : ''}" data-act="hcell" data-k="${esc(k)}">${dots}</td>`; }).join('')}</tr>`).join('');
+  const weekCard = `<div class="hc"><div style="padding:6px 8px 4px">${weekNav()}</div>
+    ${grid.length ? `<table class="tb2"><thead>${head}</thead><tbody>${rowsH}</tbody></table>` : '<div style="padding:12px" class="mut">ضيف محاصيل من تاب البرنامج.</div>'}
+    <div class="lg2"><span><i class="d f"></i>تسميد</span><span><i class="d s"></i>رش</span><span><i class="d i"></i>ري</span><span><i class="d m"></i>ميكانيكا</span></div>
+    ${hDetail(S.hsel)}</div>`;
+  v.innerHTML = `${D.kpis}${todayCard}${weekCard}<details class="card" id="anaD" ${S.anaOpen ? 'open' : ''}><summary style="font-weight:700;cursor:pointer">📊 التحليلات</summary>${D.charts}</details>${expBar()}`;
 }
 
 /* ================= شاشة البرنامج ================= */
@@ -921,6 +943,7 @@ function chartPointer(e){
   if (el && TP[el.dataset.tp]) { showTip(TP[el.dataset.tp], e.clientX, el.getBoundingClientRect().top + 10); return; }
   hideTip();
 }
+document.addEventListener('toggle', e => { if (e.target.id === 'anaD') S.anaOpen = e.target.open; }, true);
 document.addEventListener('pointermove', chartPointer);
 document.addEventListener('pointerdown', chartPointer);
 document.addEventListener('pointerleave', hideTip);
@@ -1326,6 +1349,7 @@ view.addEventListener('click', async e => {
     case 'expdf': exportPdf(); break;
     case 'exxl': exportXlsx(); break;
     case 'hsub': S.hsub = b.dataset.v; render(); break;
+    case 'hcell': S.hsel = S.hsel === b.dataset.k ? '' : b.dataset.k; render(true); break;
     case 'editcrop': S.crop = b.dataset.crop; S.fc = S.crop; S.tab = 'program'; renderNav(); render(); break;
     case 'wprev': setWeek(S.week - 1); break;
     case 'wnext': setWeek(S.week + 1); break;
