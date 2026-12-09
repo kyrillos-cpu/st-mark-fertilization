@@ -197,7 +197,7 @@ svg.lc text{font-size:13px;fill:#666;font-family:inherit}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 34</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 35</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <div id="cropbar"></div>
@@ -979,8 +979,10 @@ function stockChart(limit){
 /* ================= شاشة اللوحة ================= */
 function dashParts(){
   if (!S.crops.length) return { kpis: '', charts: '<div class="card">ضيف محاصيل الأول من تاب البرنامج.</div>' };
-  if (!S.dCrop || !S.crops.find(c => c.name === S.dCrop)) S.dCrop = S.crops[0].name;
-  const cw = curWeek(), NA = nutAgg(), nd = NA.out[S.dCrop], cov = coverage();
+  const allM = !S.fc, areaOf = c => Number(c.area) || 0, totA = S.crops.reduce((t, c) => t + areaOf(c), 0) || 1;
+  const cw = curWeek(), NA = nutAgg(), cov = coverage();
+  const dLbl = allM ? 'كل المحاصيل (متوسط المزرعة)' : S.fc;
+  const nd = allM ? (() => { const wk = ELS.map(() => new Array(52).fill(0)); S.crops.forEach(c => { const a = areaOf(c) / totA; NA.out[c.name].wk.forEach((arr, i) => arr.forEach((x, w) => { wk[i][w] += x * a; })); }); return { wk, tot: wk.map(a => a.reduce((t, x) => t + x, 0)) }; })() : NA.out[S.fc];
   const B = [...balances().values()], openReq = S.store.requests.filter(r => r.status !== 'done' && r.week <= cw + 1).length;
   const short = B.filter(b => b.need > 0 && b.bal < b.need).length, area = S.crops.reduce((s, c) => s + (Number(c.area) || 0), 0);
   const kpis = `<div class="kpis">
@@ -988,11 +990,11 @@ function dashParts(){
     <div class="kpi"><div class="l">الأسبوع الحالي</div><div class="v">${cw}<small style="font-size:14px;color:#667366"> / 52</small></div><div class="mt"><b style="width:${(cw / 52 * 100).toFixed(1)}%"></b></div></div>
     <div class="kpi ${openReq ? '' : 'ok'}"><div class="l">طلبات صرف مفتوحة</div><div class="v">${openReq}</div><div class="s">للأسبوع الحالي والجاي</div></div>
     <div class="kpi ${short ? 'bad' : 'ok'}"><div class="l">أصناف رصيدها ناقص</div><div class="v">${short}</div><div class="s">${short ? '⚠ محتاجة وارد' : '✓ كله كفاية'}</div></div>
-    <div class="kpi"><div class="l">N هذا الأسبوع</div><div class="v">${n2(nd.wk[0][cw - 1])}</div><div class="s">${esc(S.dCrop)} · وحدة/فدان</div></div></div>`;
+    <div class="kpi"><div class="l">N هذا الأسبوع</div><div class="v">${n2(nd.wk[0][cw - 1])}</div><div class="s">${esc(dLbl)} · وحدة/فدان</div></div></div>`;
   const sel = '';
   const used = ELS.map((e, i) => [e[1], VC[i], nd.tot[i]]).filter(x => x[2] > 0);
   const usedIdx = ELS.map((e, i) => i).filter(i => nd.tot[i] > 0);
-  const lineC = `<div class="card ch"><h3>📈 منحنى العناصر الأسبوعي — ${esc(S.dCrop)}</h3><div class="sub2">وحدة/فدان في الأسبوع (كجم عنصر صافي) · اسحب بإصبعك على الرسم لقراءة الأسبوع</div>
+  const lineC = `<div class="card ch"><h3>📈 منحنى العناصر الأسبوعي — ${esc(dLbl)}</h3><div class="sub2">${allM ? 'متوسط موزون بمساحة كل محصول · ' : ''}وحدة/فدان في الأسبوع (كجم عنصر صافي) · اسحب بإصبعك على الرسم لقراءة الأسبوع</div>
     ${lgH(used.map(x => [x[0], x[1]]))}${lineChart('lcDash', usedIdx.map(i => ({ name: ELS[i][1], color: VC[i], vals: nd.wk[i] })), cw)}
     <details class="dtbl"><summary>عرض كجدول</summary><div class="tw"><table class="t"><tr><th>أسبوع</th>${usedIdx.map(i => `<th>${ELS[i][1]}</th>`).join('')}</tr>
     ${Array.from({ length: 52 }, (_, w) => usedIdx.some(i => nd.wk[i][w]) ? `<tr><td>${w + 1}</td>${usedIdx.map(i => `<td>${nd.wk[i][w] ? n2(nd.wk[i][w]) : '–'}</td>`).join('')}</tr>` : '').join('')}</table></div></details></div>`;
@@ -1002,8 +1004,10 @@ function dashParts(){
     ${lgH(ELS.map((e, i) => [e[1], VC[i]]))}${crows.length ? stackRows(crows, ELS.map((e, i) => [e[1], VC[i]]), cmax) : '<p class="mut">مفيش نسب عناصر متسجلة.</p>'}
     <details class="dtbl"><summary>عرض كجدول</summary><div class="tw"><table class="t"><tr><th>المحصول</th>${ELS.map(e => `<th>${e[1]}</th>`).join('')}</tr>${crows.map(r => `<tr><td>${esc(r.label)}</td>${r.vals.map(x => `<td>${x ? n2(x) : '–'}</td>`).join('')}</tr>`).join('')}</table></div></details>
     ${NA.miss.size ? `<div class="mut" style="margin-top:8px">⚠ أصناف مستخدمة وملهاش نسب (مش محسوبة): ${[...NA.miss].map(esc).join('، ')}</div>` : ''}</div>`;
-  const ag = aggregate(), tops = [...(ag[S.dCrop] || new Map()).entries()].map(([f, a]) => ({ label: f, v: a.reduce((s, x) => s + x, 0), unit: 'كجم/فدان' })).filter(r => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 8);
-  const topC = `<div class="card ch"><h3>🧪 أكتر الأسمدة استهلاكًا — ${esc(S.dCrop)}</h3><div class="sub2">كجم/فدان · إجمالي السنة</div>${tops.length ? hbars(tops, Math.max(...tops.map(t => t.v)), VC[0]) : '<p class="mut">لسه مفيش تسميد مسجل.</p>'}</div>`;
+  const ag = aggregate(), topMap = new Map();
+  (allM ? S.crops : S.crops.filter(c => c.name === S.fc)).forEach(c => { const a = allM ? areaOf(c) / totA : 1; (ag[c.name] || new Map()).forEach((arr, f) => topMap.set(f, (topMap.get(f) || 0) + a * arr.reduce((t, x) => t + x, 0))); });
+  const tops = [...topMap.entries()].map(([f, v]) => ({ label: f, v, unit: 'كجم/فدان' })).filter(r => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 8);
+  const topC = `<div class="card ch"><h3>🧪 أكتر الأسمدة استهلاكًا — ${esc(dLbl)}</h3><div class="sub2">كجم/فدان · إجمالي السنة</div>${tops.length ? hbars(tops, Math.max(...tops.map(t => t.v)), VC[0]) : '<p class="mut">لسه مفيش تسميد مسجل.</p>'}</div>`;
   const reqs = S.store.requests, done = reqs.filter(r => r.status === 'done').length, tot = reqs.length;
   const reqC = `<div class="card ch"><h3>📦 المخزن والطلبات</h3><div class="sub2">الأصناف الأقرب للنقص</div>${stockChart(6)}
     ${tot ? `<div style="margin-top:12px"><div class="mut">طلبات الصرف: <b>${done}</b> اتصرفت من <b>${tot}</b></div><div class="thin" style="margin-top:4px"><b style="width:${(done / tot * 100).toFixed(1)}%;background:${ST_OK}"></b><b style="width:${((tot - done) / tot * 100).toFixed(1)}%;background:#cfd8cf"></b></div></div>` : ''}</div>`;
