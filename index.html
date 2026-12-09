@@ -203,7 +203,7 @@ svg.lc text{font-size:13px;fill:#666;font-family:inherit}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 37</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 38</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <div id="cropbar"></div>
@@ -287,6 +287,7 @@ function parseSq(t){
 }
 
 function rowToObj(r){
+  if (r.length < 23) { r = r.slice(); while (r.length < 23) r.push(''); }
   const o = blank();
   o.crop = String(r[0]); o.date = String(r[1]); o.stage = r[2]; o.irr = r[3]; o.freq = r[4];
   for (let i = 0; i < 6; i++) o.f[i] = { n: r[5 + i * 2] || '', q: r[6 + i * 2] };
@@ -356,12 +357,21 @@ function applyData(d){
 function saveCache(d){ try { localStorage.setItem(CKEY, JSON.stringify(d)); } catch (e) {} }
 function readCache(){ try { const d = JSON.parse(localStorage.getItem(CKEY) || 'null'); return d && d.id === idKey() ? d : null; } catch (e) { return null; } }
 async function load(){ const d = await fetchData(); applyData(d); saveCache(d); }
-let _rc; function touchCache(){ clearTimeout(_rc); _rc = setTimeout(async () => { try { saveCache(await fetchData()); } catch (e) {} }, 1500); }
+// بعد أي حفظ: بنبني الكاش من الداتا اللي في الذاكرة (من غير ما نسحب الشيت كله تاني). أي فرق بيتصلّح في التحديث الخلفي عند الفتح.
+function buildCache(){
+  if (!S.crops || !S.program || !S.program.size && !S.crops.length) return null;
+  const rows = []; S.program.forEach(o => rows.push(objToRow(o.crop, o.date, o)));
+  const assign = Object.keys(S.assign).map(k => { const i = k.lastIndexOf('|'), a = S.assign[k]; return [k.slice(0, i), k.slice(i + 1), a.fert || '', a.fertStore || '', a.spray || '', a.sprayStore || '', a.mech || '']; });
+  return { id: idKey(), role: S.role, roles: S.roles.length ? S.roles : [S.role], who: S.who, canStore: S.canStore,
+    all: { crops: S.crops, lists: S.lists, settings: S.settings, orders: S.orders, team: S.team, assign, users: S.users, store: S.store, program: rows } };
+}
+let _rc; function touchCache(){ clearTimeout(_rc); _rc = setTimeout(() => { try { const d = buildCache(); if (d) saveCache(d); } catch (e) {} }, 800); }
 // تحديث في الخلفية بعد ما الأب يفتح من الكاش
 async function bgRefresh(){
   const btn = $('#reload'); btn.textContent = '…';
   try {
-    const d = await fetchData(); saveCache(d);
+    const d = await fetchData(); const same = JSON.stringify(d) === localStorage.getItem(CKEY); saveCache(d);
+    if (same) { btn.textContent = 'تحديث'; return; }
     const busy = S.dirty || (document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName));
     if (!busy) { applyData(d); render(true); }
   } catch (e) { if (/كود|مسجّل|غلط/.test(e.message || '')) showLogin(e.message); }
