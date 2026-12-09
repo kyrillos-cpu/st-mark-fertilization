@@ -139,6 +139,7 @@ table.tdm{border-collapse:collapse;width:100%;min-width:0!important;font-size:11
 table.tdm th,table.tdm td{border:1px solid #f0e6c8;padding:3px 4px;text-align:center;white-space:nowrap}
 table.tdm th{background:#fffbea;font-weight:700;line-height:1.2;white-space:normal;vertical-align:bottom}table.tdm th small{display:block;font-weight:400;color:var(--mut);font-size:10px}
 table.tdm td.n,table.tdm th:first-child{text-align:right;font-weight:700;position:sticky;right:0;background:#fffdf3;z-index:1}
+table.tdm.fx{table-layout:fixed;font-size:11px}table.tdm.fx th{font-size:9px;padding:3px 0;word-break:normal;overflow-wrap:normal;letter-spacing:-.2px}table.tdm.fx th:first-child,table.tdm.fx td.n{width:15%;font-size:11px;padding:3px 3px;overflow:hidden;text-overflow:ellipsis}table.tdm.fx td{padding:3px 1px}table.tdm.fx th small{font-size:9px}
 table.tdm tr.tt td{background:#fff3cd;font-weight:700}
 #cropbar{background:linear-gradient(180deg,#dcebe2,#e6f0ea);padding:5px 10px;border-bottom:1px solid #cfe0d5;display:none}
 #cropbar .cb{display:flex;flex-wrap:wrap;gap:5px;max-width:1100px;margin:0 auto}
@@ -202,7 +203,7 @@ svg.lc text{font-size:13px;fill:#666;font-family:inherit}
 <div id="app" style="display:none">
   <header>
     <div style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" width="32" height="32" alt="" style="border-radius:8px"><h1 dir="ltr">San Mark Fertilization &amp; Spraying</h1></div>
-    <span><small style="opacity:.7">نسخة 36</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
+    <span><small style="opacity:.7">نسخة 37</small> <button id="reload">تحديث</button> <button id="hout" style="display:none">خروج</button></span>
   </header>
   <nav id="nav"></nav>
   <div id="cropbar"></div>
@@ -609,7 +610,7 @@ function homeParts(editable){
   const mtx = (cols, rowsT, label, fm, unitOf) => {
     if (!rowsT.length) return '';
     const keys = [...cols.keys()].sort((x, y) => cols.get(y) - cols.get(x));
-    return `<div class="tw" style="border:0;border-radius:0;max-height:none"><table class="tdm"><tr><th>${label}</th>${keys.map(k => `<th>${esc(unitOf(k).n)}${unitOf(k).u ? `<small>${esc(unitOf(k).u)}</small>` : ''}</th>`).join('')}</tr>
+    return `<div class="tw" style="border:0;border-radius:0;max-height:none"><table class="tdm ${keys.length > 4 ? 'fx' : ''}"><tr><th>${label}</th>${keys.map(k => `<th>${esc(unitOf(k).n)}${unitOf(k).u ? `<small>${esc(unitOf(k).u)}</small>` : ''}</th>`).join('')}</tr>
       ${rowsT.map(r => `<tr><td class="n">${esc(r.c.name)}</td>${keys.map(k => `<td>${r.v[k] ? fm(r.v[k]) : '<span class="mut">·</span>'}</td>`).join('')}</tr>`).join('')}
       <tr class="tt"><td class="n">الإجمالي</td>${keys.map(k => `<td>${fm(cols.get(k))}</td>`).join('')}</tr></table></div>`;
   };
