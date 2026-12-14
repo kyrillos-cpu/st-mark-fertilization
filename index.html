@@ -601,7 +601,12 @@ function pdfHtml(D){
     @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;font-size:12px;color:#111;margin:0}
     h1{font-size:18px;margin:0 0 2px}.sub{color:#555;margin-bottom:10px}h2{font-size:14px;margin:0 0 4px;background:#e8f5e9;padding:4px 8px;border-radius:4px}h2 small{font-weight:400;color:#555}
     .cr{margin:0 0 12px;page-break-inside:avoid}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:4px 6px;text-align:right;vertical-align:top}
-    th{background:#f1f1f1}td.n{white-space:nowrap}</style></head><body>
+    th{background:#f1f1f1}td.n{white-space:nowrap}</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="cairo-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
+<style id="cairo-all">/* خط Cairo في كل الأبلكيشن */
+:root{--display:'Cairo',system-ui,sans-serif;--body:'Cairo',system-ui,sans-serif;--f-display:'Cairo',system-ui,sans-serif;--f-body:'Cairo',system-ui,sans-serif}
+body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif !important}</style>
+</head><body>
     <h1>تسميد ورش سان مارك — برنامج أسبوع ${D.w}</h1><div class="sub">من ${dayName(D.ws)} ${dm(D.ws)} إلى ${dayName(addDays(D.ws, 6))} ${dm(addDays(D.ws, 6))}</div>
     ${tbl}${ftb}${stb}</body></html>`;
 }
