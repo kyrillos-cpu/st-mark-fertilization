@@ -1,5 +1,5 @@
 // Service worker: الأب بيفتح فورًا من الكاش (شكل الأب)، وبيتحدّث في الخلفية. البيانات (الشيت) متتلمسش هنا.
-const CACHE = 'sanmark-v39';
+const CACHE = 'sanmark-v40';
 const SHELL = ['./', 'index.html', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
@@ -11,6 +11,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('manifest.webmanifest')) { e.respondWith(fetch(req, { cache: 'reload' }).catch(() => caches.match(req, { ignoreSearch: true }))); return; }
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(req, { ignoreSearch: true });
     const net = fetch(req, { cache: 'no-cache' }).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
