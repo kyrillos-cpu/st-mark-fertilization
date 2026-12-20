@@ -1368,7 +1368,7 @@ function viewStore(v){
     const L = S.store.issues.slice().sort((a, b) => (b.date + b.id) < (a.date + a.id) ? -1 : 1).slice(0, 60);
     body = `<div class="card"><h3>صرف يدوي (برّه أمر التشغيل)</h3><label>الصنف</label><select id="xItem">${itemOpts('')}</select>
       <div class="row2" style="margin-top:8px"><div><label>الكمية</label><input id="xQty" type="number" inputmode="decimal" step="any"></div><div><label>التاريخ</label><input id="xDate" type="date" value="${iso(new Date())}"></div></div>
-      <label style="margin-top:8px">لمين / المحصول</label><input id="xTo" list="cropsDl"><datalist id="cropsDl">${S.crops.map(c => `<option value="${esc(c.name)}">`).join('')}</datalist>
+      <label style="margin-top:8px">لمين / المحصول</label><input id="xTo" list="cropsDl"><datalist id="cropsDl"><option value="عام">${S.crops.map(c => `<option value="${esc(c.name)}">`).join('')}</datalist>
       <label style="margin-top:8px">ملاحظة</label><input id="xNote"><button class="btn" style="margin-top:8px;width:100%" data-act="manualissue">تسجيل الصرف</button></div>
       <div class="card"><h3>آخر المنصرف</h3>${L.length ? `<div class="tw"><table class="t"><tr><th>التاريخ</th><th>الصنف</th><th>الكمية</th><th>إلى</th><th>النوع</th><th></th></tr>${L.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.item)}</td><td>${fmt3(r.qty)} ${unitOf(r.item)}</td><td>${esc(r.to)}</td><td>${r.lineId ? 'أمر تشغيل أ' + esc(r.week) : 'يدوي'}</td><td>${r.lineId ? '' : `<button class="link" data-act="delissue" data-id="${esc(r.id)}">حذف</button>`}</td></tr>`).join('')}</table></div>` : '<p class="mut">لسه مفيش.</p>'}</div>`;
   } else {
