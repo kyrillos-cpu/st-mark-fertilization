@@ -911,6 +911,7 @@ function readDay(card){
 function markDirty(){ S.dirty = true; const b = $('#sbar'); if (b) b.classList.add('dirty'); }
 
 async function saveWeek(){
+  if (!confirm('تحفظ التعديلات على برنامج أسبوع ' + S.week + ' — ' + S.crop + '؟')) return;
   const cards = $$('#days .day'), rows = [], dates = [];
   for (const c of cards) {
     const o = readDay(c); dates.push(c.dataset.iso);
@@ -948,6 +949,7 @@ function openCopy(){
     const crops = $$('input[type=checkbox]:checked', m).map(x => x.value);
     const a = parseInt($('#cf', m).value), b = parseInt($('#ct', m).value);
     if (!crops.length || !(a >= 1 && b <= 52 && a <= b)) { toast('راجع المحاصيل والأسابيع'); return; }
+    if (!confirm('هتنسخ وتستبدل أي حاجة مكتوبة في الأسابيع من ' + a + ' لـ ' + b + '. تكمل؟')) return;
     try {
       for (const crop of crops) {
         const dates = [], rows = [];
@@ -1307,6 +1309,7 @@ function buildLines(w){
   return out;
 }
 async function setStatus(st, withLines){
+  if (!confirm('تغيّر حالة أمر التشغيل لـ «' + (STATUS[st] || st) + '»؟')) return;
   const prev = (S.orders[S.week] || {}).status;
   const rec = { week: S.week, status: st, engineer: $('#oEng').value.trim(), manager: $('#oMgr').value.trim(), note: $('#oNote').value.trim() };
   if (st === 'approved' && (prev !== 'approved' || withLines)) rec.lines = buildLines(S.week);
@@ -1415,6 +1418,7 @@ async function storeAct(act, b){
     case 'saveitems': {
       const items = $$('.itemrow').map(r => ({ name: $('.in2', r).value.trim(), type: $('.it', r).value.trim(), unit: $('.iu', r).value, opening: parseFloat($('.io', r).value) || 0 })).filter(i => i.name);
       if (new Set(items.map(i => i.name)).size !== items.length) { toast('فيه اسمين متكررين'); break; }
+      if (!confirm('تحفظ التعديلات على أصناف المخزن؟')) break;
       await storeCall('storeSaveItems', { items }, 'اتحفظت الأصناف'); break;
     }
     case 'importerp': {
@@ -1485,6 +1489,7 @@ view.addEventListener('click', async e => {
     case 'wa': { const t = waText(); if (navigator.share) { try { await navigator.share({ text: t }); } catch (x) {} } else { try { await navigator.clipboard.writeText(t); toast('اتنسخ — الصقه في الواتساب'); } catch (x) { prompt('انسخ النص:', t); } } break; }
     case 'savestart': {
       const val = $('#sStart').value; if (!val) break;
+      if (!confirm('تغيّر تاريخ بداية الموسم؟')) break;
       try { await api('saveSetting', { key: 'startDate', value: val }); S.settings.startDate = val; S.week = curWeek(); toast('اتحفظ'); } catch (x) { toast('فشل: ' + x.message); } break;
     }
     case 'addcrop': $('#cropRows').insertAdjacentHTML('beforeend', cropRow('', '', '')); break;
@@ -1492,6 +1497,7 @@ view.addEventListener('click', async e => {
     case 'savecrops': {
       const crops = $$('.croprow').map(r => ({ name: $('.cn', r).value.trim(), area: parseFloat($('.ca', r).value) || 0, old: r.dataset.old })).filter(c => c.name);
       if (new Set(crops.map(c => c.name)).size !== crops.length) { toast('فيه اسمين متكررين'); break; }
+      if (!confirm('تحفظ التعديلات على قايمة المحاصيل؟')) break;
       try {
         await api('saveCrops', { crops });
         const ren = {}; crops.forEach(c => { if (c.old && c.old !== c.name) ren[c.old] = c.name; });
@@ -1502,14 +1508,16 @@ view.addEventListener('click', async e => {
       } catch (x) { toast('فشل: ' + x.message); } break;
     }
     case 'savelists': {
+      if (!confirm('تحفظ التعديلات على القوائم؟')) break;
       S.lists = { fert: S.lists.fert, stage: linesOf('lsStage'), spray: S.lists.spray };
       try { await api('saveLists', S.lists); toast('اتحفظت القوائم'); } catch (x) { toast('فشل: ' + x.message); } break;
     }
     case 'adduser': $('#userRows').insertAdjacentHTML('beforeend', userRow('', '', [])); break;
-    case 'deluser': b.closest('.userrow').remove(); break;
+    case 'deluser': if (confirm('تشيل الشخص ده من القايمة؟ (هيتمسح لما تدوس حفظ)')) b.closest('.userrow').remove(); break;
     case 'saveusers': {
       const users = $$('.userrow').map(r => ({ name: $('.un', r).value.trim(), phone: $('.up', r).value.trim(), roles: $$('.rk', r).filter(x => x.checked).map(x => x.value) })).filter(u => u.name || u.phone);
       if (users.some(u => !u.name || D2(u.phone).replace(/\D/g, '').length < 10)) { toast('اكتب اسم ورقم موبايل صحيح لكل واحد'); break; }
+      if (!confirm('تحفظ التعديلات على الفريق؟')) break;
       try { await api('saveUsers', { users }); S.users = users; S.team = users.map(u => ({ name: u.name, roles: u.roles })); toast('اتحفظ'); } catch (x) { toast('فشل: ' + x.message); } break;
     }
     case 'logout': if (confirm('هتدخل الرابط والكود من جديد؟')) { store.del('api'); store.del('code'); store.del('phone'); try { localStorage.removeItem(CKEY); } catch (e) {} API = API_DEFAULT; CODE = ''; PHONE = ''; showLogin(); } break;
