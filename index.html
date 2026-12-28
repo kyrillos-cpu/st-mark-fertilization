@@ -1398,6 +1398,7 @@ async function storeAct(act, b){
     case 'issue': {
       const box = b.closest('.reql'), q = parseFloat($('.iq', box).value);
       if (!(q >= 0)) { toast('اكتب الكمية'); break; }
+      if (!confirm('تأكد صرف ' + q + ' من المخزن؟')) break;
       await storeCall('storeIssue', { lineId: b.dataset.id, qty: q, note: $('.in', box).value.trim() }, 'اتسجل الصرف'); break;
     }
     case 'unissue': if (confirm('تلغي الصرف ده؟ الكمية هترجع للرصيد.')) await storeCall('storeUnissue', { lineId: b.dataset.id }, 'اتلغى الصرف'); break;
